@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genbot</title>
+<style>
+body { margin:0; font-family: system-ui, -apple-system, sans-serif; background: radial-gradient(circle at top, #00204a, #000814 70%); display:flex; flex-direction:column; height:100vh; color:#fff; }
+.chat-container { flex:1; display:flex; flex-direction:column; padding:20px; overflow:hidden; }
+.messages { flex:1; overflow-y:auto; padding-bottom:20px; scroll-behavior:smooth; display:flex; flex-direction:column; gap:12px; }
+.message { display:inline-block; padding:12px 16px; font-size:16px; line-height:1.5; border-radius:16px; word-wrap:break-word; white-space:pre-wrap; max-width:70%; }
+.user { background:#0aa2ff; align-self:flex-end; border-bottom-right-radius:4px; }
+.bot { background:rgba(255,255,255,0.15); align-self:flex-start; border-bottom-left-radius:4px; }
+.typing { display:inline-flex; gap:6px; }
+.typing .dot { width:6px; height:6px; background:white; border-radius:50%; opacity:0.3; animation:blink 0.1s infinite; }
+.typing .dot:nth-child(2) { animation-delay:0.2s; }
+.typing .dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes blink { 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+.input-area { display:flex; justify-content:center; padding:15px; background:rgba(0,0,0,0.2); }
+.input-area textarea { width:70%; max-height:120px; padding:12px 18px; border-radius:30px; border:none; outline:none; background:rgba(255,255,255,0.15); color:#fff; font-size:16px; resize:none; overflow-y:auto; line-height:1.4; }
+.input-area button { margin-left:12px; padding:14px 20px; border:none; border-radius:30px; background:#00aaff; color:#fff; font-size:16px; cursor:pointer; }
+.input-area button:hover { background:#0088cc; }
+::placeholder { color:#d0d0d0; }
+.title { text-align:center; font-size:32px; font-weight:700; padding:18px 0; color:#00c8ff; text-shadow:0 0 10px #00c8ff,0 0 20px #00c8ff,0 0 35px #00c8ff; letter-spacing:2px; animation:glowPulse 2s infinite ease-in-out; }
+@keyframes glowPulse { 0%{text-shadow:0 0 10px #00c8ff,0 0 25px #00c8ff;} 50%{text-shadow:0 0 20px #00e0ff,0 0 40px #00e0ff;} 100%{text-shadow:0 0 10px #00c8ff,0 0 25px #00c8ff;} }
+</style>
+</head>
+<body>
+<div class="title">Genbot</div>
+<div class="chat-container">
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+        <textarea id="userInput" placeholder="Type your message..."
+                  oninput="adjustHeight(this)"
+                  onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMessage();}"></textarea>
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+let typingDiv = null;
+
+function adjustHeight(textarea){ textarea.style.height="auto"; textarea.style.height=(textarea.scrollHeight)+"px"; }
+
+function sendMessage(){
+    const input=document.getElementById("userInput");
+    const text=input.value.trim();
+    if(!text) return;
+    addMessage(text,"user");
+    input.value=""; input.style.height="auto";
+    showTypingDots();
+    fetch("http://localhost:8000/chat",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({prompt:text})
+    })
+    .then(res=>res.json())
+    .then(data=>{ removeTypingDots(); typeResponse(data.response); })
+    .catch(err=>{ removeTypingDots(); typeResponse("Error: Unable to reach AI backend."); });
+}
+
+function addMessage(text,type){
+    const box=document.getElementById("messages");
+    const div=document.createElement("div");
+    div.className="message "+type;
+    div.innerHTML=text;
+    box.appendChild(div);
+    box.scrollTop=box.scrollHeight;
+}
+
+function showTypingDots(){
+    const box=document.getElementById("messages");
+    typingDiv=document.createElement("div");
+    typingDiv.className="message bot";
+    typingDiv.innerHTML=`<div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+    box.appendChild(typingDiv);
+    box.scrollTop=box.scrollHeight;
+}
+
+function removeTypingDots(){ if(typingDiv) typingDiv.remove(); }
+
+function typeResponse(text){
+    const box=document.getElementById("messages");
+    const div=document.createElement("div");
+    div.className="message bot";
+    div.innerHTML=text;
+    box.appendChild(div);
+    box.scrollTop=box.scrollHeight;
+}
+</script>
+</body>
+</html>
