@@ -89,19 +89,16 @@ http://localhost:9000/2af5e3cd-7322-4f3d-a21e-92bb8c9ec0ab.pdf
 
 Below are sample placeholder sections that you can replace with actual images.
 
-### 1. Chat Interface  
-*(Insert screenshot of chatting normally)*  
+### 1. Chat Interface   
 ![Screenshot](https://cloudfilex3.s3.ap-southeast-2.amazonaws.com/DocgenPSS/ss1.png)
 
 
-### 2. PDF Generation Response  
-*(Screenshot showing the PDF download link in the chat)*  
+### 2. PDF Generation Response   
 ![Screenshot](https://cloudfilex3.s3.ap-southeast-2.amazonaws.com/DocgenPSS/ss2.png)
 
 
 
 ### 3. Generated PDF  
-*(Screenshot preview of the final PDF)*  
 ![Screenshot](https://cloudfilex3.s3.ap-southeast-2.amazonaws.com/DocgenPSS/ss3.png)
 
 
@@ -166,4 +163,5 @@ Use cloudflared tunnels (localhost not accessible externally)
 ✔ Stores result in /docs
 ✔ PDF hosted separately on port 9000
 ✔ Fully cloudflare-tunnel compatible
+
 
